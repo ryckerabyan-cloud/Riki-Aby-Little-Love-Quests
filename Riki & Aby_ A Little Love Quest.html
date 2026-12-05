@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Riki &amp; Aby: A Little Love Quest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800;900&family=Dancing+Script:wght@600;700&display=swap">
+<style>
+/* Plan: cute pastel pixel-RPG (pink/white/cream). Scenes: lock → title → world → quiz → gift → letter */
+:root{--pink:#ff8fab;--pink2:#e4607f;--rose:#ffd6e0;--blush:#ffeef2;--cream:#fff7ef;--ink:#5b3a4a;--ink2:#8a6474;--px:'Press Start 2P',monospace;--sans:'Nunito',system-ui,sans-serif;--script:'Dancing Script',cursive}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);font-family:var(--sans);overflow:hidden;touch-action:manipulation}
+.scene{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);z-index:2}
+.scene.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+.card{background:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 14px 40px rgba(228,96,127,.18),0 0 0 1px #ffe3ea;width:min(88vw,340px);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- floating hearts background -->
+<style>
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#fff 0%,var(--cream) 55%,#ffeef0 100%)}
+#bg i{position:absolute;bottom:-30px;color:var(--pink);opacity:.25;font-style:normal;animation:floatup linear infinite}
+@keyframes floatup{to{transform:translateY(-115vh) rotate(25deg)}}
+</style>
+<div id="bg"></div>
+
+<!-- ============ SCENE 1: LOCK ============ -->
+<style>
+#lock h2{font-family:var(--sans);font-weight:900;font-size:22px;margin:6px 0 8px}
+#lock p{margin:0 0 4px;color:var(--ink2);font-size:15px;line-height:1.5}
+.chibi-mini{width:60px;height:84px;image-rendering:pixelated;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pill{background:var(--pink);color:#fff;font-weight:900;font-size:16px;padding:12px 30px;border-radius:99px;margin-top:16px;box-shadow:0 4px 0 var(--pink2);transition:.1s}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink2)}
+.dots{display:flex;gap:12px;justify-content:center;margin:14px 0 18px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--pink);transition:.15s}
+.dots i.f{background:var(--pink);transform:scale(1.15)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:54px;border-radius:14px;background:var(--rose);font-size:22px;font-weight:800;color:var(--ink);box-shadow:0 3px 0 #f4b6c6;transition:.08s}
+.pad button:active{transform:translateY(3px);box-shadow:none;background:var(--pink);color:#fff}
+.pad .ok{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--pink2)}
+#hint{min-height:20px;font-size:13px;color:var(--pink2);margin-top:12px;font-weight:800}
+.hintbtn{background:none;font-size:12px;color:var(--ink2);text-decoration:underline;margin-top:6px}
+</style>
+<section id="lock" class="scene on">
+  <div class="card" id="c1">
+    <canvas class="chibi-mini" id="m1" width="10" height="14"></canvas>
+    <h2>Hai, dd aby 🐱</h2>
+    <p>Riki bikin sesuatu buat kamu.</p>
+    <p>Tapi... dikunci dulu, hehe 🔒</p>
+    <button class="pill" id="cont">Continue ♡</button>
+  </div>
+  <div class="card" id="c2" style="display:none">
+    <h2>Enter the code 🔐</h2>
+    <p style="font-size:13px">5 angka, rahasia kita berdua</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+    <div id="hint"></div>
+    <button class="hintbtn" id="hintbtn">butuh hint? 🥺</button>
+  </div>
+</section>
+
+<!-- ============ TITLE ============ -->
+<style>
+#title{gap:0}
+.frame{position:relative;width:min(94vw,420px);background:linear-gradient(#ffd6e0,#ffc2d1);border:4px solid var(--pink2);border-radius:18px;padding:34px 14px 18px;box-shadow:0 0 0 4px #fff,0 0 0 8px var(--rose),0 18px 40px rgba(228,96,127,.25);text-align:center}
+.plabel{position:absolute;top:-18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--pink2);color:#fff;font-family:var(--px);font-size:8px;padding:9px 14px;border-radius:10px;border:3px solid #fff;white-space:nowrap}
+.plabel b{font-size:16px;font-family:var(--sans);animation:beat 1s infinite}
+@keyframes beat{30%{transform:scale(1.3)}}
+.stage{display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px}
+.stage canvas{width:70px;height:98px;image-rendering:pixelated;animation:bob 1.8s ease-in-out infinite}
+.stage canvas+div+canvas{animation-delay:.9s}
+.ttl{flex:1}
+.ttl .big{font-family:var(--script);font-size:46px;color:var(--pink2);line-height:.9;text-shadow:2px 2px 0 #fff}
+.ttl .px{font-family:var(--px);font-size:9px;color:#fff;letter-spacing:1px;margin-top:8px;text-shadow:2px 2px 0 var(--pink2);line-height:1.8}
+.startbtn{margin:16px auto 10px;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--pink2);border-radius:10px;font-family:var(--px);font-size:10px;padding:12px 18px;box-shadow:0 4px 0 var(--pink2);color:var(--ink)}
+.startbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pink2)}
+.warn{font-family:var(--px);font-size:6.5px;line-height:1.8;background:var(--ink);color:#fff;border-radius:6px;padding:7px 8px;margin:0 6px}
+.arcade{display:flex;justify-content:space-between;margin-top:12px;padding:0 10px}
+.arcade span{display:inline-block;width:20px;height:12px;border-radius:50%;margin-right:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.song{margin-top:18px;width:min(94vw,420px);background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(228,96,127,.15)}
+.song .disc{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#fff 18%,#222 20%,#333 60%,var(--pink) 62%);animation:spin 3s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.song .t{flex:1;text-align:left;font-size:13px;line-height:1.35}
+.song .t b{font-size:15px}
+.song a{background:var(--pink);color:#fff;text-decoration:none;font-weight:900;font-size:12px;padding:8px 10px;border-radius:99px;margin-left:4px;white-space:nowrap}
+.song a.yt{background:var(--ink)}
+</style>
+<section id="title" class="scene">
+  <div class="frame">
+    <div class="plabel">PLAYER 1 <b>♥</b> PLAYER 2</div>
+    <div class="stage">
+      <canvas id="t1" width="10" height="14"></canvas>
+      <div class="ttl"><div class="big">Riki &amp; Aby</div><div class="px">A LITTLE LOVE QUEST<br>~ chapter 4 ~</div></div>
+      <canvas id="t2" width="10" height="14"></canvas>
+    </div>
+    <button class="startbtn" id="start">▶ START OUR STORY <span style="color:var(--pink2)">♥</span></button>
+    <div class="warn">⚠ EFEK SAMPING: SENYUM SENDIRI, PIPI MERAH, KANGEN RIKI</div>
+    <div class="arcade"><div><span style="background:#ff8fab"></span><span style="background:#ffe08a"></span><span style="background:#a8e6c1"></span></div><div><span style="background:#ff8fab"></span><span style="background:#ffe08a"></span><span style="background:#a8e6c1"></span></div></div>
+  </div>
+  <div class="song">
+    <div class="disc"></div>
+    <div class="t"><b>Our song 🎶</b><br>Sure Thing · Miguel<br><span style="color:var(--ink2);font-size:11px">putar dulu, terus balik ke sini ya</span></div>
+    <a href="https://open.spotify.com/search/Sure%20Thing%20Miguel" target="_blank" rel="noopener" class="songlink">Spotify</a>
+    <a href="https://www.youtube.com/results?search_query=Sure+Thing+Miguel" target="_blank" rel="noopener" class="songlink yt">YouTube</a>
+  </div>
+</section>
+
+<!-- ============ WORLD ============ -->
+<style>
+#world{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 8px)}
+.hud{width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;gap:6px}
+.hud .nm{font-family:var(--px);font-size:8px;background:var(--pink);color:#fff;padding:7px 8px;border-radius:8px}
+.hearts{display:flex;gap:2px;font-size:15px;background:#fff;padding:4px 8px;border-radius:99px;box-shadow:0 2px 8px rgba(228,96,127,.15)}
+.hearts span{filter:grayscale(1) opacity(.3);transition:.3s}
+.hearts span.got{filter:none;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.7)}}
+.mute{background:#fff;font-size:14px;width:34px;height:30px;border-radius:9px;box-shadow:0 2px 8px rgba(228,96,127,.15)}
+#cv{display:block;image-rendering:pixelated;border:4px solid #fff;border-radius:14px;box-shadow:0 0 0 4px var(--pink),0 10px 30px rgba(228,96,127,.25)}
+.ctrl{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;flex:1}
+.dpad{position:relative;width:150px;height:150px}
+.dpad button{position:absolute;width:50px;height:50px;background:#fff;color:var(--pink2);border-radius:14px;font-size:18px;box-shadow:0 4px 0 #f4b6c6}
+.dpad button.on{background:var(--pink);color:#fff;transform:translateY(3px);box-shadow:0 1px 0 var(--pink2)}
+.dpad .u{left:50px;top:0}.dpad .d{left:50px;bottom:0}.dpad .l{left:0;top:50px}.dpad .r{right:0;top:50px}
+.dpad::after{content:'♥';position:absolute;left:62px;top:60px;color:var(--rose);font-size:22px}
+.abtn{width:80px;height:80px;border-radius:50%;background:var(--pink);color:#fff;font-family:var(--px);font-size:18px;box-shadow:0 5px 0 var(--pink2),0 0 0 5px #fff}
+.abtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pink2),0 0 0 5px #fff}
+.ahint{font-family:var(--px);font-size:7px;color:var(--ink2);text-align:center;margin-top:12px}
+#dlg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:min(94vw,420px);background:#fff;border:4px solid var(--pink);border-radius:18px;padding:16px 16px 18px;display:none;z-index:20;min-height:124px;box-shadow:0 0 0 4px #fff,0 10px 30px rgba(228,96,127,.3)}
+#dlg.on{display:block;animation:up .25s ease-out}
+@keyframes up{from{transform:translate(-50%,20px);opacity:0}}
+#dname{position:absolute;top:-17px;left:14px;background:var(--pink);color:#fff;font-family:var(--px);font-size:8px;padding:7px 10px;border-radius:8px;border:3px solid #fff}
+#dname.riki{background:#45454d}
+#dtext{font-size:17px;line-height:1.45;font-weight:700;min-height:50px}
+#dnext{position:absolute;right:14px;bottom:6px;font-size:13px;color:var(--pink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#dchoices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#dchoices button{background:var(--blush);border:2px solid var(--rose);font-size:15.5px;font-weight:800;padding:11px 12px;border-radius:12px;text-align:left}
+#dchoices button:active{background:var(--pink);color:#fff}
+.mash{margin-top:10px;height:18px;background:var(--blush);border:3px solid var(--pink);border-radius:99px;overflow:hidden}
+.mash i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pink),var(--pink) 8px,#ffb3c6 8px,#ffb3c6 16px);transition:width .15s}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:50%;transform:translate(-50%,-30px);background:#fff;color:var(--pink2);font-family:var(--px);font-size:8.5px;line-height:1.7;padding:11px 16px;border-radius:12px;border:3px solid var(--pink);opacity:0;transition:.35s;z-index:30;text-align:center;pointer-events:none;width:max-content;max-width:90vw;box-shadow:0 8px 20px rgba(228,96,127,.25)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<section id="world" class="scene">
+  <div class="hud">
+    <span class="nm">DD ABY</span>
+    <div class="hearts" id="hearts"></div>
+    <button class="mute" id="mute">🎵</button>
+  </div>
+  <canvas id="cv" width="384" height="512"></canvas>
+  <div class="ctrl">
+    <div class="dpad" id="dpad">
+      <button class="u" data-d="up">▲</button><button class="l" data-d="left">◀</button>
+      <button class="r" data-d="right">▶</button><button class="d" data-d="down">▼</button>
+    </div>
+    <div><button class="abtn" id="abtn">A</button><div class="ahint">ngobrol ♡</div></div>
+  </div>
+</section>
+<div id="dlg"><div id="dname"></div><div id="dtext"></div><div id="dchoices"></div><div id="dnext">▼</div></div>
+<div id="toast"></div>
+
+<!-- ============ QUIZ ============ -->
+<style>
+#quiz .tag{font-family:var(--px);font-size:8px;color:var(--pink2);margin-bottom:12px}
+#quiz h3{font-size:20px;font-weight:900;margin:0 0 6px;line-height:1.3}
+#quiz .sub{font-size:13px;color:var(--ink2);margin-bottom:16px}
+#qopts{display:flex;flex-direction:column;gap:10px}
+#qopts button{background:var(--cream);border:2px solid #f3e3d6;border-radius:99px;padding:12px;font-size:15px;font-weight:800;transition:.15s}
+#qopts button.right{background:#c9f2d8;border-color:#7fd3a0}
+#qopts button.wrong{background:#ffd3d3;border-color:#ff9b9b}
+#qpts{margin-top:14px;font-size:13px;font-weight:800;color:var(--ink2)}
+#qmsg{min-height:20px;margin-top:6px;font-size:14px;font-weight:800;color:var(--pink2)}
+</style>
+<section id="quiz" class="scene">
+  <div class="card" id="qcard">
+    <div class="tag">♥ LOVE QUIZ ♥</div>
+    <h3 id="qq"></h3>
+    <div class="sub">jawab yang bener biar dapet poin 💗</div>
+    <div id="qopts"></div>
+    <div id="qmsg"></div>
+    <div id="qpts">Points: 0 / 3</div>
+  </div>
+</section>
+
+<!-- ============ GIFT ============ -->
+<style>
+#gift{text-align:center;gap:14px;overflow:hidden}
+#gift h2{font-family:var(--script);font-size:40px;color:var(--pink2);margin:0}
+.box{position:relative;width:170px;height:150px;margin:26px 0 6px;cursor:pointer}
+.box .b{position:absolute;bottom:0;left:10px;width:150px;height:110px;background:var(--pink);border-radius:10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.box .lid{position:absolute;top:10px;left:0;width:170px;height:38px;background:#ffa3bb;border-radius:10px;transition:.6s;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.box .rib{position:absolute;left:73px;top:10px;width:24px;height:140px;background:#fff}
+.box .bow{position:absolute;left:52px;top:-18px;font-size:48px;transition:.6s}
+.box.wig{animation:wig .35s}
+@keyframes wig{25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+.box.open .lid,.box.open .bow{transform:translateY(-130px) rotate(-25deg);opacity:0}
+#tapn{font-family:var(--px);font-size:9px;color:var(--ink2)}
+#ele{display:none;width:288px;height:224px;image-rendering:pixelated;animation:rise 1s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 10px 10px rgba(228,96,127,.25))}
+@keyframes rise{from{transform:translateY(80px) scale(.3);opacity:0}}
+#gtext{display:none;font-size:16px;line-height:1.55;max-width:330px;font-weight:700}
+#gtext b{color:var(--pink2)}
+.cta{display:none}
+.fall{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards;z-index:40}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<section id="gift" class="scene">
+  <h2>for you, dd aby</h2>
+  <div class="box" id="box"><div class="b"></div><div class="rib"></div><div class="lid"></div><div class="bow">🎀</div></div>
+  <canvas id="ele" width="144" height="112"></canvas>
+  <div id="tapn">tap kadonya 3x! ♡</div>
+  <div id="gtext">Boneka <b>gajah abu-abu JUMBO</b> 🐘<br>yang kamu pengen dari repostan TikTok itu.<br>Versi paling gede, buat kamu peluk tiap malem 🤍</div>
+  <button class="pill cta" id="toLetter">ada surat juga 💌</button>
+</section>
+
+<!-- ============ LETTER ============ -->
+<style>
+#letter{justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 30px) 16px 40px;display:none}
+#letter.on{display:block}
+.env{position:relative;width:260px;height:170px;margin:60px auto 20px;cursor:pointer}
+.env .back{position:absolute;inset:0;background:#ffc2d1;border-radius:10px}
+.env .front{position:absolute;inset:0;background:linear-gradient(135deg,#ffd6e0 50%,#ffcad7 50%);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:3}
+.env .flap{position:absolute;left:0;right:0;top:0;height:100px;background:#ffb3c6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;z-index:4}
+.env .seal{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:5;font-size:30px;transition:.3s}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.envtap{text-align:center;font-family:var(--px);font-size:9px;color:var(--ink2)}
+.paper{display:none;max-width:420px;margin:0 auto;background:#fff;border-radius:18px;padding:30px 24px 34px;box-shadow:0 0 0 6px var(--rose),0 18px 40px rgba(228,96,127,.25);animation:rise .9s ease-out;background-image:repeating-linear-gradient(#fff 0 31px,#ffe6ec 31px 32px);background-position:0 18px}
+.paper.on{display:block}
+.paper .to{font-family:var(--script);font-size:32px;color:var(--pink2);margin:0 0 14px}
+.paper p{font-size:18px;line-height:32px;margin:0 0 32px;font-weight:600}
+.paper .sign{text-align:right;font-family:var(--script);font-size:28px;color:var(--ink);line-height:1.3}
+.stamp{display:none;text-align:center;font-family:var(--px);font-size:8px;line-height:2.1;margin:28px 0 8px;color:var(--pink2)}
+.again{display:none;margin:4px auto 0;font-family:var(--px);font-size:8px;background:none;color:var(--ink2);padding:10px}
+</style>
+<section id="letter" class="scene">
+  <div class="env" id="env"><div class="back"></div><div class="flap"></div><div class="front"></div><div class="seal">💗</div></div>
+  <div class="envtap" id="envtap">tap suratnya ♡</div>
+  <div class="paper" id="paper">
+    <div class="to">To my favorite person,</div>
+    <p>A little elephant to keep you company every night. Whenever you hug it, remember that somewhere, there's someone who wishes he could be there to hug you instead.</p>
+    <p>Happy New Year and happy anniversary, my love.</p>
+    <div class="sign">With love,<br>Rycker ♡</div>
+  </div>
+  <div class="stamp" id="stamp">HAPPY 4TH MONTHSARY ♥<br>RYCKER &amp; ABYAN<br>01.09.2026 — FOREVER</div>
+  <button class="again" id="again">↺ main lagi</button>
+</section>
+
+<script>
+/* ================= AUDIO ================= */
+let actx=null,bgmOn=true,bgmTimer=null;
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();}
+function tone(f,d,type='sine',v=.05,when=0){if(!actx)return;const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={
+  tap:()=>{tone(1046,.08,'sine',.07);tone(1568,.06,'triangle',.03,.03)},
+  key:()=>{tone(880,.09,'triangle',.06);tone(1320,.05,'sine',.03,.02)},
+  bad:()=>{tone(330,.15,'triangle',.07);tone(247,.25,'triangle',.07,.12)},
+  ok:()=>[659,784,988,1319].forEach((f,i)=>tone(f,.25,'triangle',.06,i*.09)),
+  blip:()=>tone(1500,.025,'sine',.02),
+  heart:()=>[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.3,'sine',.07,i*.07)),
+  bump:()=>tone(160,.08,'triangle',.05),
+  pop:()=>{tone(500+Math.random()*300,.1,'sine',.08)},
+  step:()=>tone(240,.03,'triangle',.02)
+};
+// original soft lo-fi loop (maj7 arpeggios)
+const CH=[[349,440,523,659],[330,392,494,587],[294,349,440,523],[262,330,392,494]];
+function startBgm(){if(bgmTimer)return;let i=0;bgmTimer=setInterval(()=>{if(!bgmOn||!actx){i++;return}
+  const c=CH[(i/8|0)%4],k=i%8,pat=[0,1,2,3,2,1,2,3];tone(c[pat[k]]*(k===3?2:1),.9,'sine',.028);
+  if(k===0){tone(c[0]/2,1.8,'triangle',.035);tone(c[0]/4,1.8,'sine',.04)}
+  if(k===4&&Math.random()<.5)tone(c[3]*2,.6,'sine',.015);i++},330)}
+// SFX on every button tap
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.dataset.nosfx){audio();sfx.tap()}},true);
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.scene').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+(()=>{const bg=$('bg');for(let i=0;i<16;i++){const h=document.createElement('i');h.textContent=['♥','♡','✦'][i%3];h.style.left=Math.random()*100+'vw';h.style.fontSize=(10+Math.random()*16)+'px';h.style.animationDuration=(9+Math.random()*10)+'s';h.style.animationDelay=(-Math.random()*15)+'s';bg.appendChild(h)}})();
+function fall(ch){const d=document.createElement('div');d.className='fall';d.textContent=ch;d.style.left=Math.random()*100+'vw';d.style.fontSize=(16+Math.random()*16)+'px';d.style.animationDuration=(3+Math.random()*3)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),6500)}
+function rain(list,n,gap){for(let i=0;i<n;i++)setTimeout(()=>fall(list[i%list.length]),i*gap)}
+
+/* ================= SPRITES ================= */
+const ABY=[".w.w....w.",".wwww...w.",".wkwkwwww.","..hhhhhh..",".hhhhhhhh.",".hhshhshh.",".hKKssKKh.",".spssssps.","..ssmmss..",".vvvnnvvv.","svvvvvvvvs",".vvvvvvvv.","..jj..jj..","..WW..WW.."];
+const PA={w:'#ffffff',k:'#2a2230',h:'#b8977f',s:'#ffe1cf',K:'#2a2230',p:'#ffaab8',m:'#d9707f',v:'#efe9f2',n:'#a9adb8',j:'#9cbbe0',W:'#d9d2de'};
+const RIKI=["..cccccc..",".cccccccc.",".cCCCCCCC.",".kkkkkkkk.","kkkskkskkk",".ksKssKsk.",".spssssps.","..dsmmsd..",".xxxgxxxx.","xxxxgxxxxx","sxzxgxzxxs",".xxxgxxxx.","..XX..XX..","..bb..bb.."];
+const PR={c:'#6a6a73',C:'#45454d',k:'#18171c',s:'#ffe1cf',K:'#18171c',p:'#ffaab8',d:'#0e0e10',m:'#e46a7c',x:'#3a3a42',g:'#c9c9d1',z:'#9d9da6',X:'#1c1c21',b:'#101012'};
+const ELE=[".GGGG..qqqq..GGGG.","GyyyyGqqqqqqGyyyyG","GyyyyGqqqqqqGyyyyG","GyyyqqeqqqqeqqyyyG","GyyyqpqqqqqqpqyyyG",".GGqqqqqqqqqqqqGG.","..GqqqqqqqqqqqqG..","...qqqqqqqqqqqq...","...qqqq.qq.qqqq...","...qqqq.qq.qqqq...","...qqqq.qq.qqqq...","...GGGG.qq.GGGG...","........qq........",".......qq........."];
+const PE={G:'#8e939b',q:'#b5bac2',y:'#ffc2d1',e:'#2a2230',p:'#ff9fb6'};
+function spr(c,art,pal,x,y,s,flip){art.forEach((row,j)=>{[...row].forEach((ch,i)=>{if(ch==='.')return;c.fillStyle=pal[ch];c.fillRect(x+(flip?row.length-1-i:i)*s,y+j*s,s,s)})})}
+function paint(id,art,pal,flip){const c=$(id).getContext('2d');spr(c,art,pal,0,0,1,flip)}
+paint('m1',ABY,PA);paint('t1',ABY,PA);paint('t2',RIKI,PR,true);
+
+/* ================= LOCK ================= */
+const CODE='10926';let entry='',fails=0;
+$('cont').onclick=()=>{$('c1').style.display='none';$('c2').style.display='block'};
+['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.dataset.nosfx=1;if(k==='✓')b.className='ok';b.onclick=()=>press(k);$('pad').appendChild(b)});
+function drawDots(){[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<entry.length))}
+function press(k){audio();
+  if(k==='⌫'){sfx.tap();entry=entry.slice(0,-1);return drawDots()}
+  if(k==='✓'){sfx.tap();return check()}
+  if(entry.length>=5)return;entry+=k;sfx.key();drawDots();if(entry.length===5)setTimeout(check,250)}
+function check(){if(entry===CODE){sfx.ok();$('hint').textContent='Unlocked! 🔓💗';rain(['💗','🤍','✨'],18,70);setTimeout(()=>{show('title');startBgm()},900)}
+  else{sfx.bad();fails++;const c=$('c2');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');entry='';drawDots();
+    $('hint').textContent=fails>=2?'Hint: tanggal kita jadian 💌 (d/mm/yy)':'Kode salah, coba lagi sayang 🥺'}}
+$('hintbtn').onclick=()=>{$('hint').textContent='Hint: tanggal kita jadian 💌 (d/mm/yy)'};
+
+/* ================= TITLE ================= */
+$('start').onclick=()=>{audio();startBgm();show('world');resize();if(!introDone){introDone=true;setTimeout(()=>runScript(INTRO),300)}};
+document.querySelectorAll('.songlink').forEach(a=>a.addEventListener('click',()=>{audio();sfx.tap();bgmOn=false;$('mute').textContent='🔇';toast('Musik game dimatiin<br>biar Sure Thing kedengeran 🎶')}));
+
+/* ================= WORLD ================= */
+const T=16,COLS=12,ROWS=16;
+const MAP=["TTTTTTTTTTTT","T....ff....T","T..........T","T..........T","T.=.....=..T","T.========.T","T....==....T","T....==....T","T...====...T","T....==....T","Tf...==..f.T","T....==....T","T...====...T","T.f......f.T","T..........T","TTTTTTTTTTTT"];
+const OBJ=[
+ {id:'movie',x:1,y:1,w:4,h:3,name:'Movie Night'},
+ {id:'clay',x:7,y:1,w:4,h:3,name:'Clay Date'},
+ {id:'key',x:1,y:7,w:3,h:2,name:'Couple Keychain'},
+ {id:'music',x:9,y:7,w:2,h:2,name:'Blend 98%'},
+ {id:'game',x:7,y:10,w:2,h:1,name:'Game Date'},
+ {id:'food',x:1,y:10,w:3,h:2,name:'Food Stop'},
+ {id:'swiss',x:9,y:12,w:2,h:2,name:'Dream: Switzerland'},
+ {id:'riki',x:6,y:13,w:1,h:1},
+ {id:'giftbox',x:5,y:13,w:1,h:1}
+];
+const ORDER=['movie','clay','key','music','game','food','swiss'],TOTAL=ORDER.length;
+ORDER.forEach(()=>{const s=document.createElement('span');s.textContent='💗';$('hearts').appendChild(s)});
+const got=new Set();
+const P={x:5,y:6,fx:5,fy:6,dir:'down',moving:false,t:0,step:0};
+let held=null,needRelease=false,introDone=false,busy=false,frame=0;
+const cv=$('cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+function resize(){const w=Math.min(window.innerWidth-28,420),h=window.innerHeight-270;const s=Math.max(200,Math.min(w,h*0.75));cv.style.width=s+'px';cv.style.height=(s/0.75)+'px'}
+addEventListener('resize',resize);
+function objAt(x,y){return OBJ.find(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h)}
+function solid(x,y){return x<0||y<0||x>=COLS||y>=ROWS||MAP[y][x]==='T'||!!objAt(x,y)}
+const deco=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){deco.push(Math.abs(Math.sin(x*91.3+y*17.7)*1e4%1))}
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function heartPx(x,y,c,s=1){R(x,y+s,s*5,s*2,c);R(x+s,y,s,s,c);R(x+s*3,y,s,s,c);R(x+s,y+s*3,s*3,s,c);R(x+s*2,y+s*4,s,s,c)}
+function drawTile(x,y){const c=MAP[y][x],X=x*T,Y=y*T,d=deco[y*COLS+x];
+  R(X,Y,T,T,(x+y)%2?'#fdf1ec':'#fbe9e7');
+  if(c==='='){R(X,Y,T,T,'#fffaf5');R(X,Y,T,1,'#f6e2d8');if(d>.5)R(X+4,Y+9,2,2,'#f3dccf');if(d>.3)R(X+11,Y+4,2,2,'#f3dccf');return}
+  if(c==='f'){[[3,4,'#ff8fab'],[10,3,'#fff'],[6,10,'#ffb3c6'],[12,11,'#ff8fab']].forEach(([a,b,col])=>{R(X+a,Y+b+2,1,3,'#9fd4a8');R(X+a-1,Y+b,3,2,col)});return}
+  if(c==='T'){R(X+6,Y+10,4,6,'#b88a78');R(X+1,Y+1,14,11,'#ffbfd0');R(X+3,Y+2,7,4,'#ffe0e8');R(X+9,Y+7,4,3,'#ff9fb8');return}
+  if(d>.88)heartPx(X+5,Y+5,'#ffc8d5');else if(d>.74){R(X+6,Y+6,2,2,'#fff');R(X+7,Y+5,1,1,'#ffd6e0')}
+}
+function txt(s,x,y,col,size=6){ctx.fillStyle=col;ctx.font=`${size}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.fillText(s,x,y)}
+function drawObj(o){const X=o.x*T,Y=o.y*T,W=o.w*T,H=o.h*T;
+  switch(o.id){
+  case 'movie':
+    R(X+1,Y+8,W-2,H-8,'#ffffff');R(X-1,Y+2,W+2,11,'#ff8fab');
+    for(let i=0;i<16;i++){const on=(i+(frame/8|0))%2;R(X+1+i*4,Y+3,2,2,on?'#fff6b0':'#ffffff');R(X+1+i*4,Y+11,2,1,on?'#ffffff':'#fff6b0')}
+    txt('MOVIE',X+W/2,Y+21,'#e4607f');R(X+W/2-7,Y+H-14,14,14,'#e4607f');R(X+W/2-6,Y+H-13,12,13,'#ffb3c6');R(X+W/2+3,Y+H-7,2,2,'#fff');
+    R(X+5,Y+27,11,11,'#d8ecff');R(X+W-16,Y+27,11,11,'#d8ecff');R(X+5,Y+32,11,1,'#fff');R(X+W-16,Y+32,11,1,'#fff');break;
+  case 'clay':
+    R(X+2,Y+12,W-4,H-12,'#fff3e4');R(X,Y+4,W,10,'#f7b9a8');for(let i=0;i<W;i+=6)R(X+i,Y+12,3,2,'#e9988a');
+    txt('CLAY',X+W/2,Y+12,'#fff');R(X+W/2-6,Y+H-14,12,14,'#d9a48f');
+    // clay creations: mushroom, sushi, chick, jellyfish
+    R(X+6,Y+28,6,3,'#ff6b7f');R(X+8,Y+31,2,3,'#fff');R(X+13,Y+30,5,2,'#fff');R(X+13,Y+29,5,1,'#ff9f80');
+    R(X+W-20,Y+29,5,5,'#ffe066');R(X+W-17,Y+30,2,1,'#ff9f40');R(X+W-12,Y+28,6,3,'#ffaad4');R(X+W-12,Y+31,1,3,'#ffaad4');R(X+W-9,Y+31,1,3,'#ffaad4');break;
+  case 'key':
+    R(X,Y+2,W,8,'#fff');for(let i=0;i<W;i+=8)R(X+i,Y+2,4,8,'#ff8fab');
+    R(X+2,Y+10,W-4,H-10,'#f6dccb');R(X+2,Y+18,W-4,3,'#e7c3ad');txt('GIFT',X+W/2,Y+17,'#e4607f',5);
+    R(X+13,Y+23,8,4,'#ff4d6d');R(X+14,Y+27,2,2,'#222');R(X+18,Y+27,2,2,'#222');R(X+26,Y+23,8,4,'#4d79ff');R(X+27,Y+27,2,2,'#222');R(X+31,Y+27,2,2,'#222');
+    R(X+16,Y+21,1,2,'#bbb');R(X+29,Y+21,1,2,'#bbb');break;
+  case 'music':
+    R(X+2,Y+2,W-4,H-2,'#ffd6e0');R(X+4,Y+4,W-8,8,'#ff8fab');R(X+6,Y+14,W-12,10,'#fff');
+    R(X+8,Y+16,4,6,frame%30<15?'#ff8fab':'#ffe08a');R(X+W-12,Y+16,4,6,frame%30<15?'#ffe08a':'#ff8fab');
+    txt('98%',X+W/2,Y+11,'#fff',5);R(X+5,Y+27,W-10,2,'#ff8fab');
+    if(frame%40<20)txt('♪',X-3,Y+4-((frame%40)/4|0),'#e4607f',6);break;
+  case 'game':
+    R(X,Y+6,W,4,'#fff');R(X+2,Y+10,2,6,'#f1c6d2');R(X+W-4,Y+10,2,6,'#f1c6d2');R(X,Y+3,W,2,'#ffd6e0');
+    R(X+8,Y,6,9,'#cfd3dc');R(X+9,Y+1,4,6,'#fffbd0');R(X+18,Y,6,9,'#1d1d22');R(X+19,Y+1,4,6,'#3a3570');break;
+  case 'food':
+    R(X,Y+2,W,8,'#fff');for(let i=0;i<W;i+=8)R(X+i,Y+2,4,8,'#ffc89e');
+    R(X+2,Y+10,W-4,H-10,'#fff3e4');R(X+2,Y+18,W-4,3,'#f3d9bf');txt('FOOD',X+W/2,Y+17,'#d9773a',5);
+    R(X+6,Y+22,10,3,'#e9a356');R(X+6,Y+25,10,1,'#8fcf6b');R(X+6,Y+26,10,2,'#7a4a2e');R(X+6,Y+28,10,2,'#e9a356');
+    R(X+20,Y+24,6,6,'#ff6b7f');R(X+20,Y+21,1,3,'#ffd23f');R(X+22,Y+20,1,4,'#ffd23f');R(X+24,Y+21,1,3,'#ffd23f');
+    R(X+31,Y+23,6,7,'#fff');R(X+32,Y+23,4,2,'#d3a679');R(X+37,Y+25,1,3,'#fff');break;
+  case 'swiss':
+    ctx.fillStyle='#c9d8ec';ctx.beginPath();ctx.moveTo(X,Y+H);ctx.lineTo(X+12,Y+6);ctx.lineTo(X+22,Y+H);ctx.fill();
+    ctx.fillStyle='#aebfd9';ctx.beginPath();ctx.moveTo(X+10,Y+H);ctx.lineTo(X+22,Y+2);ctx.lineTo(X+W,Y+H);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(X+18,Y+8);ctx.lineTo(X+22,Y+2);ctx.lineTo(X+26,Y+8);ctx.fill();
+    ctx.beginPath();ctx.moveTo(X+9,Y+10);ctx.lineTo(X+12,Y+6);ctx.lineTo(X+15,Y+10);ctx.fill();
+    R(X+7,Y+28,2,4,'#b88a78');R(X+2,Y+18,12,11,'#e4384a');R(X+7,Y+20,2,7,'#fff');R(X+4,Y+22,8,2,'#fff');break;
+  case 'riki':
+    R(X+2,Y+13,12,3,'rgba(228,96,127,.18)');spr(ctx,RIKI,PR,X-2,Y-12+(frame%60<30?0:-1),2,true);break;
+  case 'giftbox':{
+    if(got.size>=TOTAL&&frame%20<10)R(X-1,Y-1,T+2,T+2,'rgba(255,214,224,.9)');
+    R(X+2,Y+5,12,11,'#ff8fab');R(X+7,Y+5,2,11,'#fff');R(X+2,Y+9,12,2,'#fff');R(X+4,Y+2,3,3,'#fff');R(X+9,Y+2,3,3,'#fff');break}
+  }
+  if(ORDER.includes(o.id)&&!got.has(o.id)){const b=Math.round(Math.sin(frame/8)*2);R(X+W/2-6,Y-12+b,13,11,'#fff');R(X+W/2-5,Y-13+b,11,1,'#fff');heartPx(X+W/2-5,Y-10+b,'#ff6b8f',2)}
+  if(o.id==='riki'&&got.size>=TOTAL){const b=Math.round(Math.sin(frame/8)*2);heartPx(X+3,Y-22+b,'#ff6b8f',2)}
+}
+function draw(){ctx.setTransform(2,0,0,2,0,0);
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)drawTile(x,y);
+  const items=OBJ.map(o=>({y:o.y+o.h,f:()=>drawObj(o)}));
+  items.push({y:P.fy+1,f:()=>{const bob=P.moving&&(P.step%2)?-1:0,X=P.fx*T,Y=P.fy*T;R(X+2,Y+13,12,3,'rgba(228,96,127,.18)');spr(ctx,ABY,PA,X-2,Y-12+bob,2,P.dir==='left');
+    if(P.dir==='up')R(X+2,Y-12+14+bob,16,8,PA.h)}});
+  items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+}
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function update(){frame++;
+  if(P.moving){P.t+=.125;const [dx,dy]=DIRS[P.dir];P.fx=P.x-dx*(1-P.t);P.fy=P.y-dy*(1-P.t);if(P.t>=1){P.moving=false;P.fx=P.x;P.fy=P.y;P.step++}}
+  if(!P.moving&&!busy){
+    if(!held)needRelease=false;
+    else if(!needRelease){P.dir=held;const [dx,dy]=DIRS[held],nx=P.x+dx,ny=P.y+dy;
+      if(!solid(nx,ny)){P.x=nx;P.y=ny;P.t=0;P.moving=true;sfx.step()}
+      else{const o=objAt(nx,ny);needRelease=true;if(o)interact(o);else sfx.bump()}}
+  }
+  if($('world').classList.contains('on'))draw();requestAnimationFrame(update)}
+function interactFacing(){if(busy||P.moving)return;const [dx,dy]=DIRS[P.dir],o=objAt(P.x+dx,P.y+dy);if(o)interact(o);else sfx.bump()}
+document.querySelectorAll('#dpad button').forEach(b=>{
+  const d=b.dataset.d,on=e=>{e.preventDefault();audio();held=d;b.classList.add('on')},off=e=>{e.preventDefault();if(held===d)held=null;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+$('abtn').addEventListener('pointerdown',e=>{e.preventDefault();if(busy)advance();else interactFacing()});
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+addEventListener('keydown',e=>{if(KM[e.key]){held=KM[e.key];e.preventDefault()}if((e.key===' '||e.key==='Enter')&&$('world').classList.contains('on')){audio();sfx.tap();busy?advance():interactFacing()}});
+addEventListener('keyup',e=>{if(KM[e.key]===held)held=null});
+$('mute').onclick=()=>{bgmOn=!bgmOn;$('mute').textContent=bgmOn?'🎵':'🔇'};
+
+/* ================= DIALOG ================= */
+let queue=[],cur=null,typing=false,shown=0,typeTimer=null,onDone=null,mashN=0;
+const dlg=$('dlg'),dname=$('dname'),dtext=$('dtext'),dch=$('dchoices'),dnext=$('dnext');
+function runScript(steps,done){busy=true;queue=steps.slice();onDone=done||null;dlg.classList.add('on');nextStep()}
+function endScript(){dlg.classList.remove('on');busy=false;needRelease=true;const f=onDone;onDone=null;if(f)f()}
+function nextStep(){cur=queue.shift();dch.innerHTML='';if(!cur)return endScript();
+  if(cur.t==='heart'){gainHeart(cur.id);return nextStep()}
+  const who=cur.who||'';dname.textContent=who==='Riki'?'RIKI 🎧':who||'✦';dname.className=who==='Riki'?'riki':'';typeText(cur.text)}
+function typeText(s){typing=true;shown=0;dtext.textContent='';dnext.style.display='none';clearInterval(typeTimer);
+  const chars=[...s];typeTimer=setInterval(()=>{shown++;dtext.textContent=chars.slice(0,shown).join('');if(shown%3===0)sfx.blip();if(shown>=chars.length)finishType()},26)}
+function finishType(){clearInterval(typeTimer);typing=false;dtext.textContent=cur.text;
+  if(cur.t==='choice'){cur.opts.forEach(o=>{const b=document.createElement('button');b.textContent=o.label;b.onclick=e=>{e.stopPropagation();queue=o.reply.concat(queue);nextStep()};dch.appendChild(b)})}
+  else if(cur.t==='mash'){mashN=0;dch.innerHTML='<div class="mash"><i id="mbar"></i></div>'}
+  else dnext.style.display='block'}
+function advance(){if(!cur)return;if(typing)return finishType();if(cur.t==='choice')return;
+  if(cur.t==='mash'){mashN++;sfx.pop();$('mbar').style.width=Math.min(100,mashN/cur.n*100)+'%';if(mashN>=cur.n)setTimeout(nextStep,250);return}
+  nextStep()}
+dlg.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();audio();sfx.tap();advance()});
+function toast(s){const t=$('toast');t.innerHTML=s;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2300)}
+function gainHeart(id){if(got.has(id))return;got.add(id);sfx.heart();const sp=$('hearts').children[got.size-1];sp.classList.add('got');
+  const o=OBJ.find(o=>o.id===id);toast(`+1 💗 MEMORY UNLOCKED<br>${o.name} (${got.size}/${TOTAL})`);rain(['💗','✨'],8,60);
+  if(got.size===TOTAL)setTimeout(()=>toast('Semua 💗 kekumpul!<br>Temuin Riki di bawah 🎧'),2600)}
+
+/* ================= STORY ================= */
+const S=(text,who)=>({text,who});
+const INTRO=[S('Selamat datang di dunia kecil kita, dd aby! 🌸'),S('Ada 7 kenangan kita yang lagi sembunyi di sini. Cari tempat yang ada 💗 di atasnya.'),
+ S('Jalan pakai tombol panah, terus tabrak tempatnya (atau tekan A) buat buka kenangannya.'),
+ S('Kucing di kepala kamu ikut nemenin kok 🐱 Kalau semua 💗 udah kekumpul, temuin aku di bawah ya. Ada sesuatu buat kamu 😚','Riki')];
+const SCRIPTS={
+ movie:[S('🎬 Movie Night! Bioskop kita: Rave sama Idlix, nonton bareng dari layar masing-masing.'),
+  S('Udah banyak banget yang kita tonton: Ivanna, Berbalas Kejam, Backrooms, Tokyo Drift... dan Harry Potter 1 sampe 3 di Idlix 🪄','Riki'),
+  S('Oh iya, sama Ejen Ali. Kesukaan aku. Yang bikin kamu bilang aku kayak bocil 😤','Riki'),
+  {t:'choice',text:'Jujur deh, Ejen Ali seru kan?',who:'Riki',opts:[
+   {label:'😆 Iya, seru kok',reply:[S('NAH KAN. Akhirnya ngaku juga 😎','Riki')]},
+   {label:'🙄 Tetep bocil',reply:[S('Gapapa bocil, yang penting bocilnya kamu sayang 😝','Riki')]},
+   {label:'🪄 Mending Harry Potter',reply:[S('Okay okay, Hogwarts menang. Next kita lanjut film ke-4 ya ⚡','Riki')]}]},
+  S('Apa pun filmnya, yang penting nontonnya sama kamu 💗','Riki'),{t:'heart',id:'movie'}],
+ clay:[S('🏺 Clay Date. Oncam di Discord dari sore sampe malem, ngobrolnya lewat tulisan di buku tulis ✍️'),
+  S('Kita bikin jamur, sushi, ayam piyik kuning, sama ubur-ubur. Lucu-lucu semua 🍄🍣🐤🪼','Riki'),
+  {t:'mash',n:6,text:'Bentuk clay-nya bareng! Tap A (atau kotak ini) 6x 👐'},
+  {t:'choice',text:'Quiz! Jamur punya dd aby warna apa?',who:'Riki',opts:[
+   {label:'🍄 Merah',reply:[S('Bener! Merah punya kamu, ijo punya aku 💚','Riki')]},
+   {label:'💚 Hijau',reply:[S('Eits, yang ijo punya aku 😝 Punya kamu yang merah!','Riki')]}]},
+  {t:'choice',text:'Terus sushi dd aby isinya apa?',who:'Riki',opts:[
+   {label:'🍣 Salmon',reply:[S('Salmon! Aku yang tuna. Hafal banget kamu 🥹','Riki')]},
+   {label:'🐟 Tuna',reply:[S('Itu punya aku 😆 Kamu salmon, sayang. Ubur-ubur kamu juga yang pink, aku yang biru 🪼','Riki')]}]},
+  S('Dari sore sampe malem cuma main clay, tapi rasanya cepet banget kalau sama kamu.','Riki'),{t:'heart',id:'clay'}],
+ key:[S('🔑 Toko kecil. Ada sepasang keychain Hot Wheels Fast & Furious di etalase 🏎️'),
+  S('Couple keychain kita. Satu buat kamu, satu buat aku.','Riki'),
+  {t:'mash',n:5,text:'Ready... set... VROOM! Tap A 5x buat ngebut 🏁'},
+  S('Kayak Tokyo Drift, tapi tujuan akhirnya tetep kamu 😌','Riki'),
+  S('Tiap liat keychain itu, aku jadi inget kamu.','Riki'),{t:'heart',id:'key'}],
+ game:[S('📱 Ada dua HP di bangku. Samsung theme cerah ☀️ punya dd aby, Infinix theme gelap 🌙 punya Riki.'),
+  S('Game Date! Roblox kesukaan kamu, Mobile Legends kesukaan aku, dan Free Fire... walaupun kita sama-sama gak jago 😭','Riki'),
+  {t:'choice',text:'Malam ini main apa?',who:'Riki',opts:[
+   {label:'🧱 Roblox',reply:[S('Roblox! Avatar kamu yang ada kucingnya itu lucu banget sih 🐱 Asal satu server sama kamu 🫶','Riki')]},
+   {label:'⚔️ Mobile Legends',reply:[S('Gas! Kamu pake Angela ya, yang aku ajarin itu. Nempel terus ke aku, heal aku 😚','Riki')]},
+   {label:'🔫 Free Fire',reply:[S('Oke... siap mati duluan bareng-bareng 😂 Yang penting seru.','Riki')]}]},
+  S('Menang kalah gak penting. Main sama kamu aja udah MVP buat aku 🏆','Riki'),{t:'heart',id:'game'}],
+ music:[S('🎧 Jukebox. Spotify Blend kita: 98% match 🤯 Top artist kita sama: The Weeknd.'),
+  S('Playlist kamu: The Party & The After Party, Party Monster, Hong Kong, Open Arms, My Way, Ballin, TBH... plus Drake.','Riki'),
+  S('Playlist aku: Chase Atlantic (Okay, Paradise, Consume, Into It, Swim), PARTYNEXTDOOR, sama Drake juga.','Riki'),
+  {t:'choice',text:'Play yang mana dulu?',who:'Riki',opts:[
+   {label:'▶ The Party & The After Party',reply:[S('Lagu kamu! Pilihan kamu emang selalu bagus. Termasuk milih aku 😎','Riki')]},
+   {label:'▶ Paradise',reply:[S('Wah, milih kesukaan aku? Ini sih tanda sayang 🥹','Riki')]},
+   {label:'▶ Sure Thing',reply:[S('Our song 🎶 Yang ini mah gak perlu dipilih, udah pasti jadi lagu kita.','Riki')]}]},
+  S('98% match. 2% sisanya biar ada yang bisa kita kenalin satu sama lain 🎶','Riki'),{t:'heart',id:'music'}],
+ food:[S('🍔 Food Stop! Menu favorit dd aby: burger, kentang, ayam-ayaman, Ritz cheese, sama coffee latte ☕'),
+  {t:'choice',text:'Mau pesen apa, sayang?',who:'Riki',opts:[
+   {label:'🍔 Burger + kentang',reply:[S('Combo klasik! Kentangnya yang asin ya, kesukaan kamu 🍟','Riki')]},
+   {label:'🍗 Ayam-ayaman',reply:[S('Ayam lagi? Gapapa, apa pun yang bikin kamu seneng 🍗','Riki')]},
+   {label:'🧀 Ritz cheese + latte',reply:[S('Snack asin sama latte. Dd aby banget ☕🧀','Riki')]}]},
+  S('Semua aku traktir. Bayarnya pake senyum kamu aja 😚','Riki'),{t:'heart',id:'food'}],
+ swiss:[S('🏔️ Papan petunjuk: "SWITZERLAND →"'),
+  S('Dream country dd aby. Gunung bersalju, danau biru, udara dingin 🇨🇭'),
+  S('Suatu hari nanti, semoga kita bisa ke sana bareng ya. Aku pegang tangan kamu, kamu pegang latte-nya ☕','Riki'),{t:'heart',id:'swiss'}]
+};
+function interact(o){
+ if(SCRIPTS[o.id]){if(got.has(o.id))return runScript([S('Kenangan ini udah kamu simpen 💾💗')]);return runScript(SCRIPTS[o.id])}
+ if(o.id==='riki'||o.id==='giftbox'){
+  if(got.size<TOTAL)return runScript([S(`Hai dd aby! 👋 Kumpulin semua 💗 dulu yaa, baru ke sini 😚 (${got.size}/${TOTAL})`,'Riki')]);
+  runScript([S('Yeay, semua kenangan kita udah kekumpul! 🥳','Riki'),S('1 September 2026 sampe sekarang... gak kerasa ya.','Riki'),
+   S('Happy 4th monthsary, and Happy New Year, dd aby 💗','Riki'),S('Eits, sebelum buka kado... jawab Love Quiz dulu 😝','Riki')],startQuiz)}
+}
+
+/* ================= QUIZ ================= */
+const QUIZ=[
+ {q:'Kita jadian tanggal berapa?',o:['1 Oktober 2026','1 September 2026','9 Januari 2026'],a:1},
+ {q:'Spotify Blend kita berapa persen?',o:['89%','100%','98%'],a:2},
+ {q:'Riki ngajarin dd aby pake hero apa di Mobile Legends?',o:['Angela','Estes','Rafaela'],a:0}];
+let qi=0,pts=0,qtries=0;
+function startQuiz(){show('quiz');qi=0;pts=0;renderQ()}
+function renderQ(){const Q=QUIZ[qi];qtries=0;$('qq').textContent=Q.q;$('qmsg').textContent='';$('qpts').textContent=`Points: ${pts} / ${QUIZ.length}`;
+  $('qopts').innerHTML='';Q.o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>answer(i,b);$('qopts').appendChild(b)})}
+function answer(i,b){const Q=QUIZ[qi];if(b.classList.contains('right'))return;
+  if(i===Q.a){b.classList.add('right');if(qtries===0)pts++;$('qpts').textContent=`Points: ${pts} / ${QUIZ.length}`;sfx.ok();$('qmsg').textContent=['Pinter! 💗','Hafal banget 🥹','Murid kesayangan 😚'][qi];rain(['💗'],6,60);
+    setTimeout(()=>{qi++;if(qi<QUIZ.length)renderQ();else finishQuiz()},1100)}
+  else{qtries++;b.classList.add('wrong');sfx.bad();const c=$('qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');$('qmsg').textContent='Hmm... coba lagi sayang 🥺'}}
+function finishQuiz(){$('qq').textContent=pts===3?'Perfect score! 3/3 🏆':`Skor kamu ${pts}/3 💗`;$('qopts').innerHTML='';
+  $('qmsg').textContent=pts===3?'Kamu emang paling ngerti kita 🥹':'Gapapa, yang penting kamu tetep juara di hati aku 😚';
+  const b=document.createElement('button');b.className='pill';b.textContent='Buka kado 🎁';b.onclick=()=>{show('gift');rain(['💗','🤍'],14,110)};$('qopts').appendChild(b)}
+
+/* ================= GIFT ================= */
+let taps=0;
+$('box').onclick=()=>{if(taps>=3)return;taps++;audio();sfx.pop();const b=$('box');b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');
+ $('tapn').textContent=taps<3?`${3-taps}x lagi... ♡`:'';
+ if(taps===3){setTimeout(()=>{b.classList.add('open');sfx.ok();setTimeout(()=>{b.style.display='none';const e=$('ele');e.style.display='block';const c=e.getContext('2d');c.clearRect(0,0,144,112);spr(c,ELE,PE,0,0,8);
+   $('tapn').style.display='none';$('gtext').style.display='block';$('toLetter').style.display='inline-block';sfx.heart();rain(['💗','🤍','🐘','✨'],30,90)},600)},300)}};
+$('toLetter').onclick=()=>{show('letter');$('letter').scrollTop=0};
+$('env').onclick=()=>{const e=$('env');if(e.classList.contains('open'))return;audio();sfx.pop();e.classList.add('open');$('envtap').style.display='none';
+  setTimeout(()=>{sfx.heart();e.style.display='none';$('paper').classList.add('on');$('stamp').style.display='block';$('again').style.display='block';rain(['💗','🤍','✨'],24,140)},700)};
+$('again').onclick=()=>location.reload();
+
+resize();requestAnimationFrame(update);
+</script>
+</body>
+</html>
